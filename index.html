@@ -178,11 +178,6 @@ footer{border-top:1px solid var(--line);padding:56px 0 30px;background:var(--bla
 </nav></header>
 
 <main id="top">
-<section class="intro" aria-label="Introduction">
-  <canvas id="steam" aria-hidden="true"></canvas>
-  <div class="msg"><p class="eyebrow">Crafted in Malaysia since 2010</p><p class="big">Scroll to clear the steam</p><span class="tick"></span></div>
-</section>
-
 <section class="pin" id="heroPin" aria-label="Tea, made meaningful">
   <div class="stick">
     <div class="ph" id="heroPh" role="img" aria-label="The Tea Republic tea gift boxes, tea pyramids and glass infuser on a black set"></div>
@@ -358,25 +353,17 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-track]');i
 const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.12});
 document.querySelectorAll('.fx').forEach(el=>io.observe(el));
 
-/* steam */
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const cv=document.getElementById('steam'),cx=cv.getContext('2d');let W,H,puffs=[];
-const size=()=>{W=cv.width=cv.clientWidth*devicePixelRatio;H=cv.height=cv.clientHeight*devicePixelRatio};
-size();addEventListener('resize',size);
-for(let i=0;i<46;i++)puffs.push({x:Math.random(),y:Math.random(),r:.12+Math.random()*.25,v:.0004+Math.random()*.0008,d:(Math.random()-.5)*.0004,a:.05+Math.random()*.08});
-let steamFade=1;
-const drawSteam=()=>{cx.clearRect(0,0,W,H);for(const p of puffs){if(!reduce){p.y-=p.v;p.x+=p.d;if(p.y<-.3){p.y=1.2;p.x=Math.random()}}const R=p.r*Math.max(W,H),g=cx.createRadialGradient(p.x*W,p.y*H,0,p.x*W,p.y*H,R);g.addColorStop(0,`rgba(236,228,212,${p.a*steamFade})`);g.addColorStop(1,'rgba(236,228,212,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}};
 
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* scroll scenes */
-const hdr=document.getElementById('hdr'),pin=document.getElementById('heroPin'),ph=document.getElementById('heroPh'),ttl=document.getElementById('heroTitle'),rev=document.getElementById('heroReveal'),intro=document.querySelector('.intro .msg');
+const hdr=document.getElementById('hdr'),pin=document.getElementById('heroPin'),ph=document.getElementById('heroPh'),ttl=document.getElementById('heroTitle'),rev=document.getElementById('heroReveal');
 const reel=document.querySelector('section.reel'),track=document.getElementById('track');
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const sizeReel=()=>{if(innerWidth<=700){reel.style.height='';return}const extra=track.scrollWidth-innerWidth;reel.style.height=(innerHeight+Math.max(0,extra))+'px'};
 sizeReel();addEventListener('resize',sizeReel);addEventListener('load',sizeReel);
 const scene=()=>{
   const y=scrollY,vh=innerHeight;
-  hdr.classList.toggle('solid',y>vh*.6);
-  const s0=clamp(y/(vh*.8));steamFade=1-s0;intro.style.opacity=1-s0*1.4;
+  hdr.classList.toggle('solid',y>40);
   const r=pin.getBoundingClientRect(),p=clamp(-r.top/(r.height-vh));
   if(!reduce){ph.style.transform=`scale(${1.04+p*.36})`;}
   ttl.style.opacity=1-clamp(p*2.2);ttl.style.transform=`scale(${1+p*.25})`;
@@ -385,8 +372,7 @@ const scene=()=>{
 };
 let tick=false;addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(()=>{scene();tick=false})}},{passive:true});
 scene();
-const loop=()=>{if(steamFade>0.01)drawSteam();requestAnimationFrame(loop)};
-reduce?drawSteam():loop();
+
 }
 </script>
 </body>
